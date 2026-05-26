@@ -1,163 +1,71 @@
-import { useEffect, useMemo, useState } from 'react'
-import { backCoverLogo, pageSpreads } from './bookImages'
-import './App.css'
-
-const PAGE_SCROLL = 0.25
-const PAGE_COUNT = pageSpreads.length * 2
-
-function clamp(value, min = 0, max = 1) {
-  return Math.min(Math.max(value, min), max)
-}
-
-function Sticker() {
-  return <img className="sticker" src="/logo.svg" alt="Project logo" />
-}
-
-function PageSide({ side, children, pageNumber }) {
-  return (
-    <div className={`page__half page__half--${side}`}>
-      {children}
-      {pageNumber ? <div className="page__number">{pageNumber}</div> : null}
-    </div>
-  )
-}
-
-function SketchLink({ sketch }) {
-  return (
-    <a href={sketch.href} target="_blank" rel="noreferrer noopener" aria-label={sketch.alt}>
-      <img src={sketch.image} alt={sketch.alt} />
-    </a>
-  )
-}
+import { motion } from "framer-motion";
+import { FaRocket } from "react-icons/fa";
+import "./App.css";
 
 function App() {
-  const [viewportHeight, setViewportHeight] = useState(() => window.innerHeight)
-  const [scrollY, setScrollY] = useState(() => window.scrollY)
-
-  useEffect(() => {
-    let frameId = 0
-
-    const updateScroll = () => {
-      cancelAnimationFrame(frameId)
-      frameId = requestAnimationFrame(() => setScrollY(window.scrollY))
-    }
-
-    const updateViewport = () => {
-      setViewportHeight(window.innerHeight)
-      updateScroll()
-    }
-
-    window.addEventListener('scroll', updateScroll, { passive: true })
-    window.addEventListener('resize', updateViewport)
-
-    return () => {
-      cancelAnimationFrame(frameId)
-      window.removeEventListener('scroll', updateScroll)
-      window.removeEventListener('resize', updateViewport)
-    }
-  }, [])
-
-  const step = viewportHeight * PAGE_SCROLL
-  const bookOpenProgress = clamp(scrollY / step)
-  const bookScale = 0.5 + bookOpenProgress * 0.5
-  const bookAnchorShift = `${-50 + bookOpenProgress * 50}%`
-  const logoOpacity = clamp((scrollY - 13.5 * step) / (0.5 * step))
-
-  const pages = useMemo(() => {
-    return [
-      { type: 'front-cover' },
-      ...pageSpreads.map((spread) => ({ type: 'spread', spread })),
-      { type: 'back-cover' },
-    ]
-  }, [])
-
-  const pageStyles = pages.map((_, index) => {
-    const turnProgress = index === pages.length - 1 ? 0 : clamp((scrollY - (index + 1) * step) / step)
-    const zProgress = index === pages.length - 1 ? 0 : clamp((scrollY - (index + 1) * step) / (0.5 * step))
-    const initialZ = index === 0 ? 13 : -index
-    const finalZ = index === 0 ? -13 : index
-    const rotateY = -turnProgress * (180 - index / 2)
-    const z = initialZ + (finalZ - initialZ) * zProgress
-
-    return {
-      '--page-index': index + 1,
-      '--page-rotate': `${rotateY}deg`,
-      '--page-z': `${z}px`,
-    }
-  })
-
   return (
-    <main
-      className="book-scroll"
-      style={{ '--page-count': PAGE_COUNT, '--book-scale': bookScale, '--book-anchor-shift': bookAnchorShift }}
-    >
-      <div className="devscape" aria-label="devscape">
-        <span>Devscape</span>
-      </div>
-      <h1>Scroll</h1>
-      <div className="book" aria-label="Scrollable sketch book">
-        <div className="book__spine"></div>
+    <div className="app">
 
-        {pages.map((page, index) => {
-          if (page.type === 'front-cover') {
-            return (
-              <div
-                className="page book__page book__cover book__cover--front"
-                key={page.type}
-                style={pageStyles[index]}
-              >
-                <PageSide side="front">
-                  <Sticker />
-                </PageSide>
-                <PageSide side="back">
-                  <div className="book__insert"></div>
-                </PageSide>
-              </div>
-            )
-          }
+      <section className="hero">
 
-          if (page.type === 'back-cover') {
-            return (
-              <div
-                className="page book__page book__cover book__cover--back"
-                key={page.type}
-                style={pageStyles[index]}
-              >
-                <PageSide side="front" />
-                <PageSide side="back" />
-                <div className="book__insert">
-                  <a href={backCoverLogo.href} target="_blank" rel="noopener noreferrer" aria-label={backCoverLogo.alt}>
-                    <img
-                      className="logo"
-                      src={backCoverLogo.image}
-                      alt={backCoverLogo.alt}
-                    />
-                  </a>
-                  {backCoverLogo.sticker ? (
-                    <img className="sticker" src={backCoverLogo.sticker} alt="Project sticker" />
-                  ) : null}
-                </div>
-              </div>
-            )
-          }
+        <motion.h1
+          initial={{ opacity: 0, y: 100 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1 }}
+        >
+          Beyond The Universe
+        </motion.h1>
 
-          const frontNumber = index * 2 - 1
-          const backNumber = index * 2
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1 }}
+        >
+          An immersive scroll storytelling experience
+        </motion.p>
 
-          return (
-            <div className="page book__page" key={frontNumber} style={pageStyles[index]}>
-              <PageSide side="front" pageNumber={frontNumber}>
-                <SketchLink sketch={page.spread[0]} />
-              </PageSide>
-              <PageSide side="back" pageNumber={backNumber}>
-                <SketchLink sketch={page.spread[1]} />
-              </PageSide>
-            </div>
-          )
-        })}
-      </div>
-    </main>
-  )
+        <motion.div
+          animate={{ y: [0, -20, 0] }}
+          transition={{ repeat: Infinity, duration: 2 }}
+        >
+          <FaRocket size={60} />
+        </motion.div>
+
+      </section>
+
+      <section className="timeline">
+        <motion.div
+          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, x: -200 }}
+          transition={{ duration: 1 }}
+          className="glass"
+        >
+          <h2>The Beginning</h2>
+          <p>Humanity looked at the stars.</p>
+        </motion.div>
+
+        <motion.div
+          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, x: 200 }}
+          transition={{ duration: 1 }}
+          className="glass"
+        >
+          <h2>The Journey</h2>
+          <p>Technology pushed beyond limits.</p>
+        </motion.div>
+      </section>
+
+      <section className="ending">
+        <motion.h2
+          whileInView={{ scale: [0.5, 1] }}
+          transition={{ duration: 1 }}
+        >
+          Explore Infinity
+        </motion.h2>
+      </section>
+
+    </div>
+  );
 }
 
-export default App
+export default App;
